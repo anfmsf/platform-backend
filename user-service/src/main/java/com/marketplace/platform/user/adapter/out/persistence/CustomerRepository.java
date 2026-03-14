@@ -1,0 +1,14 @@
+package com.marketplace.platform.user.adapter.out.persistence;
+
+import com.marketplace.platform.user.adapter.out.persistence.entity.CustomerEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface CustomerRepository extends JpaRepository<CustomerEntity, UUID> {
+
+    Optional<CustomerEntity> findByAuthId(UUID authId);
+}

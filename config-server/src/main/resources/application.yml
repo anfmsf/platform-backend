@@ -1,0 +1,25 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: ${CONFIG_GIT_URI:file://${user.dir}/../platform-backend/config-repo}
+        native:
+          search-locations: classpath:/config
+  profiles:
+    active: native
+
+# Fallback: use classpath config if no git/native folder
+---
+spring:
+  profiles: native
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/config
