@@ -54,6 +54,11 @@ public class BookingApplicationService {
         return toPageResponse(page);
     }
 
+    public PageResponse<BookingDto> listAllForAdmin(Pageable pageable) {
+        Page<BookingEntity> page = bookingRepository.findAll(pageable);
+        return toPageResponse(page);
+    }
+
     @Transactional
     public BookingDto cancel(UUID id, UUID requesterId) {
         BookingEntity e = bookingRepository.findById(id)

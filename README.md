@@ -87,7 +87,7 @@ docker-compose up -d
 
 ## API Documentation
 
-Base URL: `http://localhost:8080`. See [docs/API.md](docs/API.md) for endpoints, request/response examples, and pagination.
+Base URL: `http://localhost:8080`. See [docs/API.md](docs/API.md) for endpoints, request/response examples, and pagination. **Admin panel API** (list users, manage providers, list bookings): [docs/ADMIN_API.md](docs/ADMIN_API.md) — requires JWT with role `ADMIN`.
 
 ## Database
 

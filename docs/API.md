@@ -2,6 +2,8 @@
 
 Base URL via API Gateway: `http://localhost:8080` (or your gateway host). All protected endpoints require header: `Authorization: Bearer <access_token>`.
 
+**Admin endpoints** (user management, provider status, list all bookings) are under `/admin/...` and require role **ADMIN**. See [ADMIN_API.md](ADMIN_API.md).
+
 ---
 
 ## Auth Service (prefix: `/auth`)
@@ -72,16 +74,18 @@ Base URL via API Gateway: `http://localhost:8080` (or your gateway host). All pr
 
 | Method | Path | Description | Auth |
 |--------|------|-------------|------|
-| GET | /providers | List providers (filter: service, pincode) | Optional |
-| GET | /providers/{id} | Provider details | Optional |
-| GET | /providers/me | Current provider profile | PROVIDER |
+| GET | /providers | List providers (filter: categoryId, pincode; only ACTIVE) | No |
+| GET | /providers/{id} | Provider details | No |
+| GET | /providers/me | Current provider profile | PROVIDER (X-Auth-Id) |
 | PUT | /providers/me | Update provider profile | PROVIDER |
 | GET | /providers/me/availability | My availability slots | PROVIDER |
 | PUT | /providers/me/availability | Set availability | PROVIDER |
 | GET | /providers/me/service-areas | My service areas | PROVIDER |
 | PUT | /providers/me/service-areas | Set service areas | PROVIDER |
+| GET | /providers/me/categories | My category IDs (catalog categories I offer) | PROVIDER |
+| PUT | /providers/me/categories | Set my category IDs | PROVIDER |
 
-**GET /providers?service=electrician&pincode=110001**
+**GET /providers?categoryId=uuid&pincode=110001&page=0&size=20**
 ```json
 // Response 200
 {
@@ -91,14 +95,24 @@ Base URL via API Gateway: `http://localhost:8080` (or your gateway host). All pr
       "businessName": "QuickFix Electric",
       "firstName": "Ramesh",
       "lastName": "Kumar",
-      "rating": 4.5,
-      "serviceCategories": ["ELECTRICIAN"],
+      "serviceCategoryIds": ["uuid-of-electrician-category"],
       "pincodes": ["110001", "110002"]
     }
   ],
   "totalElements": 10,
-  "totalPages": 1
+  "totalPages": 1,
+  "size": 20,
+  "number": 0
 }
+```
+
+**PUT /providers/me** — body: `{ "businessName", "firstName", "lastName", "phone", "email" }` (all optional)
+
+**PUT /providers/me/availability** — body: array of `{ "dayOfWeek": 1-7 (Mon-Sun), "startTime": "09:00", "endTime": "18:00" }`. Replaces all slots.
+
+**PUT /providers/me/service-areas** — body: array of `{ "pincode": "110001", "city": "New Delhi" }`. Replaces all areas.
+
+**PUT /providers/me/categories** — body: array of category UUIDs from catalog. Replaces all.
 ```
 
 ---

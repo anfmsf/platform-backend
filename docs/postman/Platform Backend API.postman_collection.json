@@ -72,6 +72,31 @@
           }
         },
         {
+          "name": "Signup (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.userId) pm.collectionVariables.set('user_id', json.userId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"ADMIN\",\n  \"firstName\": \"Admin\",\n  \"lastName\": \"User\",\n  \"phone\": \"+919876543299\"\n}"
+            },
+            "url": "{{base_url}}/auth/signup",
+            "description": "Register an admin user. Then use Login (Admin) to get token for Admin folder requests."
+          }
+        },
+        {
           "name": "Login (Customer)",
           "event": [
             {
@@ -95,6 +120,58 @@
             },
             "url": "{{base_url}}/auth/login",
             "description": "Login. Saves access_token and refresh_token to collection."
+          }
+        },
+        {
+          "name": "Login (Provider)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('access_token', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refresh_token', json.refreshToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"provider@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Login as provider. Use before testing Providers (me, availability, service-areas, categories)."
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('access_token', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refresh_token', json.refreshToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Login as admin. Use before testing Admin folder requests."
           }
         },
         {
@@ -287,7 +364,21 @@
           "request": {
             "method": "GET",
             "url": "{{base_url}}/providers?page=0&size=20",
-            "description": "Optional: &service=electrician&pincode=110001"
+            "description": "Optional: &categoryId={{category_id}}&pincode=110001. Only ACTIVE providers."
+          }
+        },
+        {
+          "name": "List providers (filter by category)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/providers?categoryId={{category_id}}&page=0&size=20"
+          }
+        },
+        {
+          "name": "List providers (filter by pincode)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/providers?pincode=110001&page=0&size=20"
           }
         },
         {
@@ -306,7 +397,111 @@
               { "key": "X-Auth-Id", "value": "{{user_id}}" }
             ],
             "url": "{{base_url}}/providers/me",
-            "description": "For provider role only."
+            "description": "For provider role only. Creates profile on first PUT /providers/me if missing."
+          }
+        },
+        {
+          "name": "Update my provider profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"QuickFix Electric\",\n  \"firstName\": \"Ramesh\",\n  \"lastName\": \"Kumar\",\n  \"phone\": \"+919876543211\",\n  \"email\": \"provider@example.com\"\n}"
+            },
+            "url": "{{base_url}}/providers/me",
+            "description": "Provider only. First call creates provider profile if not exists."
+          }
+        },
+        {
+          "name": "Get my availability",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/providers/me/availability",
+            "description": "Provider only. dayOfWeek 1=Mon, 7=Sun."
+          }
+        },
+        {
+          "name": "Set my availability",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"dayOfWeek\": 1, \"startTime\": \"09:00\", \"endTime\": \"18:00\" },\n  { \"dayOfWeek\": 2, \"startTime\": \"09:00\", \"endTime\": \"18:00\" },\n  { \"dayOfWeek\": 5, \"startTime\": \"10:00\", \"endTime\": \"17:00\" }\n]"
+            },
+            "url": "{{base_url}}/providers/me/availability",
+            "description": "Provider only. Replaces all slots. dayOfWeek 1-7."
+          }
+        },
+        {
+          "name": "Get my service areas",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/providers/me/service-areas",
+            "description": "Provider only. Pincodes/cities I serve."
+          }
+        },
+        {
+          "name": "Set my service areas",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  { \"pincode\": \"110001\", \"city\": \"New Delhi\" },\n  { \"pincode\": \"110002\", \"city\": \"New Delhi\" }\n]"
+            },
+            "url": "{{base_url}}/providers/me/service-areas",
+            "description": "Provider only. Replaces all areas."
+          }
+        },
+        {
+          "name": "Get my categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/providers/me/categories",
+            "description": "Provider only. Catalog category IDs I offer."
+          }
+        },
+        {
+          "name": "Set my categories",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  \"{{category_id}}\"\n]"
+            },
+            "url": "{{base_url}}/providers/me/categories",
+            "description": "Provider only. Replaces all. Use category UUIDs from catalog."
           }
         }
       ]
@@ -449,6 +644,77 @@
           "request": {
             "method": "GET",
             "url": "{{base_url}}/reviews/providers/{{provider_id}}/summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "All admin endpoints require JWT with role ADMIN. Login with an admin user first (e.g. Signup with role ADMIN or create in DB), then use that access_token.",
+      "item": [
+        {
+          "name": "Auth Admin - List users",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/admin/auth/users?page=0&size=20",
+            "description": "List all users (id, email, role, enabled, createdAt). Requires ADMIN."
+          }
+        },
+        {
+          "name": "Auth Admin - Set user enabled",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}"
+            },
+            "url": "{{base_url}}/admin/auth/users/{{user_id}}/enabled",
+            "description": "Enable or disable a user. Requires ADMIN. Use user_id from list users."
+          }
+        },
+        {
+          "name": "Provider Admin - List all providers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/admin/providers?page=0&size=20",
+            "description": "List all providers (any status, includes status field). Requires ADMIN."
+          }
+        },
+        {
+          "name": "Provider Admin - Set provider status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{base_url}}/admin/providers/{{provider_id}}/status",
+            "description": "Set provider status: ACTIVE, SUSPENDED, or PENDING_VERIFICATION. Requires ADMIN."
+          }
+        },
+        {
+          "name": "Booking Admin - List all bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/admin/bookings?page=0&size=20",
+            "description": "List all bookings (paginated). Requires ADMIN."
           }
         }
       ]

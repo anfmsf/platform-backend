@@ -1,6 +1,10 @@
 server:
   port: 8080
 
+app:
+  jwt:
+    secret: ${JWT_SECRET:default-secret-change-in-production-min-256-bits}
+
 spring:
   application:
     name: api-gateway
@@ -11,6 +15,28 @@ spring:
           enabled: true
           lower-case-service-id: true
       routes:
+        # Admin panel: rewrite /admin/<service>/* to <service>/admin/*
+        - id: admin-auth
+          uri: lb://auth-service
+          predicates:
+            - Path=/admin/auth/**
+          filters:
+            - RewritePath=/admin/auth(?<segment>.*), /auth/admin${segment}
+          order: 1
+        - id: admin-providers
+          uri: lb://provider-service
+          predicates:
+            - Path=/admin/providers/**
+          filters:
+            - RewritePath=/admin/providers(?<segment>.*), /providers/admin${segment}
+          order: 1
+        - id: admin-bookings
+          uri: lb://booking-service
+          predicates:
+            - Path=/admin/bookings/**
+          filters:
+            - RewritePath=/admin/bookings(?<segment>.*), /bookings/admin${segment}
+          order: 1
         - id: auth-service
           uri: lb://auth-service
           predicates:
