@@ -43,6 +43,9 @@ public class AuthApplicationService {
         if (!user.getEnabled()) {
             throw new ApiException(403, "Account is disabled");
         }
+        if ("OAUTH_NO_PASSWORD".equals(user.getPasswordHash())) {
+            throw new ApiException(401, "This account uses Google/Facebook sign-in. Use that to log in.");
+        }
         if (!passwordEncoder.matches(password, user.getPasswordHash())) {
             throw new ApiException(401, "Invalid email or password");
         }

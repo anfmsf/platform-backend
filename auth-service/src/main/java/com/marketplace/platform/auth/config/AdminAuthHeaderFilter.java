@@ -25,7 +25,7 @@ public class AdminAuthHeaderFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        if (!request.getRequestURI().startsWith("/auth/admin/")) {
+        if (!request.getRequestURI().contains("/admin/")) {
             filterChain.doFilter(request, response);
             return;
         }
