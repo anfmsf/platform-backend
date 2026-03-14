@@ -40,15 +40,33 @@ See [docs/FOLDER_STRUCTURE.md](docs/FOLDER_STRUCTURE.md) for the full tree.
 - **Maven 3.9+**
 - **Docker & Docker Compose** (for full stack)
 
+## Infrastructure (install and run)
+
+All infra (PostgreSQL, Redis, Kafka, Zookeeper, Eureka, Config Server) runs in Docker. To install Docker and bring everything up:
+
+1. **Install Docker** (and Docker Compose) — see [docs/INFRA.md](docs/INFRA.md) for Fedora, Ubuntu, and verification.
+2. **Start infra** from project root:
+   ```bash
+   # Option A: use the script (builds if needed, then starts all infra)
+   ./scripts/start-infra.sh
+
+   # Option B: manual — build once, then start
+   mvn clean package -DskipTests
+   docker compose up -d postgres redis kafka zookeeper service-discovery config-server
+   ```
+3. **Verify:** [Eureka](http://localhost:8761), `docker compose ps`.
+
+Full details, health checks, and troubleshooting: **[docs/INFRA.md](docs/INFRA.md)**.
+
 ## Quick Start (Local without Docker)
 
 1. **Start infrastructure only with Docker:**
    ```bash
-   docker-compose up -d postgres redis kafka zookeeper eureka config-server
+   docker-compose up -d postgres redis kafka zookeeper service-discovery config-server
    ```
 2. **Run services from IDE or Maven:**
-   - Start **config-server** and **service-discovery** first.
-   - Then start **api-gateway**, **auth-service**, **user-service**, and others as needed.
+   - **Config-server** and **service-discovery** are already in Docker; no need to run them in the IDE.
+   - Start **api-gateway** first, then **auth-service**, **user-service**, and any other service. See **[docs/RUN_FROM_IDE.md](docs/RUN_FROM_IDE.md)** for step-by-step (IntelliJ, VS Code, Eclipse).
 3. **Or build and run all with Docker:**
    ```bash
    mvn clean package -DskipTests

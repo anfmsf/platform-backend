@@ -1,0 +1,5 @@
+# Docker profile: advertise hostname so other containers can reach Eureka
+eureka:
+  instance:
+    hostname: service-discovery
+    prefer-ip-address: false

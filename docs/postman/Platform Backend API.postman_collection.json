@@ -1,0 +1,457 @@
+{
+  "info": {
+    "name": "Platform Backend API",
+    "description": "Example requests to test the marketplace platform backend via API Gateway (http://localhost:8080).\n\n**Setup:** Run Signup then Login; tokens and user_id are saved automatically for authenticated requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "user_id", "value": "" },
+    { "key": "category_id", "value": "" },
+    { "key": "service_id", "value": "" },
+    { "key": "address_id", "value": "" },
+    { "key": "booking_id", "value": "" },
+    { "key": "provider_id", "value": "" },
+    { "key": "payment_id", "value": "" },
+    { "key": "review_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.userId) pm.collectionVariables.set('user_id', json.userId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"CUSTOMER\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"phone\": \"+919876543210\"\n}"
+            },
+            "url": "{{base_url}}/auth/signup",
+            "description": "Register a new customer. Saves user_id to collection for later requests."
+          }
+        },
+        {
+          "name": "Signup (Provider)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.userId) pm.collectionVariables.set('user_id', json.userId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"provider@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"PROVIDER\",\n  \"firstName\": \"Ramesh\",\n  \"lastName\": \"Kumar\",\n  \"phone\": \"+919876543211\"\n}"
+            },
+            "url": "{{base_url}}/auth/signup",
+            "description": "Register a new provider."
+          }
+        },
+        {
+          "name": "Login (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('access_token', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refresh_token', json.refreshToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": "{{base_url}}/auth/login",
+            "description": "Login. Saves access_token and refresh_token to collection."
+          }
+        },
+        {
+          "name": "Refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('access_token', json.accessToken);",
+                  "if (json.refreshToken) pm.collectionVariables.set('refresh_token', json.refreshToken);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{base_url}}/auth/refresh",
+            "description": "Get new access token using refresh token."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{base_url}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/catalog/categories",
+            "description": "Get all service categories (no auth)."
+          }
+        },
+        {
+          "name": "Get category by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/catalog/categories/{{category_id}}",
+            "description": "Use category_id from list categories."
+          }
+        },
+        {
+          "name": "List services",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.content && json.content[0]) pm.collectionVariables.set('service_id', json.content[0].id);",
+                  "if (json.content && json.content[0] && json.content[0].categoryId) pm.collectionVariables.set('category_id', json.content[0].categoryId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/catalog/services?page=0&size=20",
+            "description": "List services. Optional: add &categoryId={{category_id}}. Saves first service_id for booking."
+          }
+        },
+        {
+          "name": "List services by category",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/catalog/services?categoryId={{category_id}}&page=0&size=20"
+          }
+        },
+        {
+          "name": "Get service by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/catalog/services/{{service_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/users/me",
+            "description": "Requires login; use user_id from signup."
+          }
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Doe\",\n  \"phone\": \"+919876543211\"\n}"
+            },
+            "url": "{{base_url}}/users/me"
+          }
+        },
+        {
+          "name": "List my addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/users/me/addresses"
+          }
+        },
+        {
+          "name": "Add address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) pm.collectionVariables.set('address_id', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"HOME\",\n  \"line1\": \"123 Main St\",\n  \"line2\": \"Apt 4\",\n  \"city\": \"Mumbai\",\n  \"state\": \"MH\",\n  \"pincode\": \"400001\",\n  \"isDefault\": true\n}"
+            },
+            "url": "{{base_url}}/users/me/addresses",
+            "description": "Saves address_id for use in Create booking."
+          }
+        },
+        {
+          "name": "Get user by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}/users/{{user_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Providers",
+      "item": [
+        {
+          "name": "List providers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/providers?page=0&size=20",
+            "description": "Optional: &service=electrician&pincode=110001"
+          }
+        },
+        {
+          "name": "Get provider by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/providers/{{provider_id}}"
+          }
+        },
+        {
+          "name": "Get my provider profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/providers/me",
+            "description": "For provider role only."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) pm.collectionVariables.set('booking_id', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"{{service_id}}\",\n  \"addressId\": \"{{address_id}}\",\n  \"scheduledAt\": \"2025-04-20T10:00:00Z\",\n  \"notes\": \"Please call before arrival\"\n}"
+            },
+            "url": "{{base_url}}/bookings",
+            "description": "Uses service_id and address_id. Saves booking_id for payment/review."
+          }
+        },
+        {
+          "name": "Get booking by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/bookings/{{booking_id}}"
+          }
+        },
+        {
+          "name": "List my bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/bookings?page=0&size=20"
+          }
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "url": "{{base_url}}/bookings/{{booking_id}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Initiate payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{booking_id}}\",\n  \"amount\": 350.00,\n  \"paymentMethod\": \"CARD\"\n}"
+            },
+            "url": "{{base_url}}/payments",
+            "description": "Use booking_id from Create booking."
+          }
+        },
+        {
+          "name": "Get payment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/payments/{{payment_id}}"
+          }
+        },
+        {
+          "name": "List payments by booking",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/payments?bookingId={{booking_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Create review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Auth-Id", "value": "{{user_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"{{booking_id}}\",\n  \"providerId\": \"{{provider_id}}\",\n  \"rating\": 5,\n  \"comment\": \"Very professional. On time and fixed the issue.\"\n}"
+            },
+            "url": "{{base_url}}/reviews",
+            "description": "Submit after booking completed. Need provider_id from booking."
+          }
+        },
+        {
+          "name": "Get review by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reviews/{{review_id}}"
+          }
+        },
+        {
+          "name": "List reviews by provider",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reviews?providerId={{provider_id}}&page=0&size=20"
+          }
+        },
+        {
+          "name": "Get provider rating summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reviews/providers/{{provider_id}}/summary"
+          }
+        }
+      ]
+    }
+  ]
+}

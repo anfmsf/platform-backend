@@ -5,10 +5,13 @@ platform-backend/
 ├── pom.xml                          # Parent POM (Java 21, Spring Boot 3.2, dependency management)
 ├── README.md
 ├── docker-compose.yml
+├── scripts/
+│   └── start-infra.sh               # Start all infra in Docker (see docs/INFRA.md)
 ├── docs/
 │   ├── ARCHITECTURE.md               # System architecture and communication
 │   ├── DATABASE.md                   # ER and schema per service
 │   ├── FOLDER_STRUCTURE.md           # This file
+│   ├── RUN_FROM_IDE.md               # How to run services from IntelliJ / VS Code / Eclipse
 │   └── API.md                        # REST API reference
 │
 ├── common-library/

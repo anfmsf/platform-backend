@@ -1,0 +1,82 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "API Gateway",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.gateway.GatewayApplication",
+      "projectName": "api-gateway"
+    },
+    {
+      "type": "java",
+      "name": "Auth Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.auth.AuthServiceApplication",
+      "projectName": "auth-service"
+    },
+    {
+      "type": "java",
+      "name": "User Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.user.UserServiceApplication",
+      "projectName": "user-service"
+    },
+    {
+      "type": "java",
+      "name": "Provider Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.provider.ProviderServiceApplication",
+      "projectName": "provider-service"
+    },
+    {
+      "type": "java",
+      "name": "Catalog Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.catalog.CatalogServiceApplication",
+      "projectName": "catalog-service"
+    },
+    {
+      "type": "java",
+      "name": "Booking Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.booking.BookingServiceApplication",
+      "projectName": "booking-service"
+    },
+    {
+      "type": "java",
+      "name": "Payment Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.payment.PaymentServiceApplication",
+      "projectName": "payment-service"
+    },
+    {
+      "type": "java",
+      "name": "Review Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.review.ReviewServiceApplication",
+      "projectName": "review-service"
+    },
+    {
+      "type": "java",
+      "name": "Notification Service",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.notification.NotificationServiceApplication",
+      "projectName": "notification-service"
+    },
+    {
+      "type": "java",
+      "name": "Config Server",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.config.ConfigServerApplication",
+      "projectName": "config-server"
+    },
+    {
+      "type": "java",
+      "name": "Service Discovery (Eureka)",
+      "request": "launch",
+      "mainClass": "com.marketplace.platform.discovery.DiscoveryApplication",
+      "projectName": "service-discovery"
+    }
+  ]
+}
