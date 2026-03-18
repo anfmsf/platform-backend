@@ -5,8 +5,9 @@ import com.marketplace.platform.booking.adapter.out.persistence.entity.BookingEn
 import com.marketplace.platform.booking.client.CatalogClient;
 import com.marketplace.platform.common.exception.ResourceNotFoundException;
 import com.marketplace.platform.common.dto.PageResponse;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,9 +20,9 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class BookingApplicationService {
 
+    private static final Logger log = LogManager.getLogger(BookingApplicationService.class);
     private final BookingRepository bookingRepository;
     private final CatalogClient catalogClient;
     private final ApplicationEventPublisher eventPublisher;
@@ -39,6 +40,7 @@ public class BookingApplicationService {
                 .currency(svc.currency() != null ? svc.currency() : "INR")
                 .build();
         e = bookingRepository.save(e);
+        log.info("Booking created id={} customerId={} serviceId={}", e.getId(), e.getCustomerId(), e.getServiceId());
         eventPublisher.publishEvent(new BookingCreatedEvent(e.getId(), e.getCustomerId(), e.getStatus()));
         return toDto(e);
     }

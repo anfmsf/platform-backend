@@ -56,7 +56,7 @@ All infra (PostgreSQL, Redis, Kafka, Zookeeper, Eureka, Config Server) runs in D
    ```
 3. **Verify:** [Eureka](http://localhost:8761), `docker compose ps`.
 
-Full details, health checks, and troubleshooting: **[docs/INFRA.md](docs/INFRA.md)**.
+Full details, health checks, and troubleshooting: **[docs/INFRA.md](docs/INFRA.md)**. **See health of every service in the browser:** [docs/HEALTH.md](docs/HEALTH.md).
 
 ## Quick Start (Local without Docker)
 

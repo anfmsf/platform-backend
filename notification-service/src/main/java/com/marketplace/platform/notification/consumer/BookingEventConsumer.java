@@ -2,16 +2,17 @@ package com.marketplace.platform.notification.consumer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class BookingEventConsumer {
 
+    private static final Logger log = LogManager.getLogger(BookingEventConsumer.class);
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @KafkaListener(topics = "booking-events", groupId = "notification-service")

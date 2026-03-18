@@ -7,8 +7,9 @@ import com.marketplace.platform.auth.adapter.out.persistence.RefreshTokenReposit
 import com.marketplace.platform.auth.adapter.out.persistence.entity.RefreshTokenEntity;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -28,10 +29,10 @@ import java.util.UUID;
  * issue our JWT, redirect to frontend with tokens in URL fragment.
  */
 @Component
-@Slf4j
 @RequiredArgsConstructor
 public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
+    private static final Logger log = LogManager.getLogger(OAuth2LoginSuccessHandler.class);
     private static final String OAUTH_NO_PASSWORD = "OAUTH_NO_PASSWORD";
 
     private final UserRepository userRepository;
@@ -77,6 +78,7 @@ public class OAuth2LoginSuccessHandler extends SimpleUrlAuthenticationSuccessHan
                 .build()
                 .toUriString();
 
+        log.info("OAuth2 login success for email={}, redirecting to frontend", user.getEmail());
         getRedirectStrategy().sendRedirect(request, response, redirectUrl);
     }
 

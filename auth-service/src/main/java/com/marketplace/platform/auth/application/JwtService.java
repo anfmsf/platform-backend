@@ -3,8 +3,9 @@ package com.marketplace.platform.auth.application;
 import com.marketplace.platform.auth.config.JwtProperties;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -14,10 +15,10 @@ import java.util.Date;
 import java.util.UUID;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class JwtService {
 
+    private static final Logger log = LogManager.getLogger(JwtService.class);
     private final JwtProperties jwtProperties;
 
     public String generateAccessToken(UUID userId, String email, String role) {

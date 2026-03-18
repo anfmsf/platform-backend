@@ -1,17 +1,18 @@
 package com.marketplace.platform.booking.config;
 
 import com.marketplace.platform.booking.application.BookingApplicationService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class BookingEventConfig {
 
+    private static final Logger log = LogManager.getLogger(BookingEventConfig.class);
     private final KafkaTemplate<String, String> kafkaTemplate;
 
     public static final String TOPIC_BOOKING_EVENTS = "booking-events";

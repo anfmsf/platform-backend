@@ -12,12 +12,16 @@ buildNumber.properties
 
 # IDE
 .idea/
+.vscode/
 *.iml
 *.ipr
 *.iws
 .project
 .classpath
 .settings/
+
+# Logs (RollingFile appender output)
+logs/
 
 # Java
 *.class

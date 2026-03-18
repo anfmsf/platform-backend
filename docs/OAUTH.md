@@ -42,7 +42,7 @@ This document describes how **Google** and **Facebook** sign-in are integrated f
 ### 3.2 Configuration
 
 - **Context path:** `server.servlet.context-path: /auth` so all auth endpoints live under `/auth`.
-- **OAuth2** is configured in `auth-service/src/main/resources/application.yml`:
+- **OAuth2** is configured in `auth-service/src/main/resources/application-oauth.yml` and is **only loaded when the `oauth` profile is active**. This allows auth-service to start from the IDE without Google/Facebook credentials (no OAuth buttons); enable OAuth by setting `spring.profiles.active=oauth` and the env vars below.
   - **Google:** `spring.security.oauth2.client.registration.google` (client-id, client-secret, scope, redirect-uri).
   - **Facebook:** same under `.registration.facebook` and `.provider.facebook` (authorization/token/user-info URIs).
   - **Frontend redirect:** `app.oauth.frontend-redirect-uri` — where to send the user after successful OAuth (with tokens in the URL fragment).
@@ -59,7 +59,7 @@ This document describes how **Google** and **Facebook** sign-in are integrated f
 | `OAUTH_REDIRECT_URI_FB` | No | Facebook callback. Default: `http://localhost:8080/auth/login/oauth2/code/facebook` |
 | `OAUTH_FRONTEND_REDIRECT_URI` | No | Where to send user with tokens. Default: `http://localhost:3000/oauth/callback` |
 
-If `GOOGLE_CLIENT_ID` or `FACEBOOK_APP_ID` is empty, that provider is effectively disabled (no runtime error; the link will not complete login).
+When the **oauth** profile is active, at least one of `GOOGLE_CLIENT_ID` or `FACEBOOK_APP_ID` must be set (otherwise startup fails with "Client id must not be empty"). If one is set and the other is empty, that provider is effectively disabled.
 
 ### 3.4 Behaviour
 

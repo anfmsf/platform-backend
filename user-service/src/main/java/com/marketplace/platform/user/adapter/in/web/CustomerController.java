@@ -2,6 +2,8 @@ package com.marketplace.platform.user.adapter.in.web;
 
 import com.marketplace.platform.user.application.CustomerService;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,10 +14,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CustomerController {
 
+    private static final Logger log = LogManager.getLogger(CustomerController.class);
     private final CustomerService customerService;
 
     @GetMapping("/me")
     public ResponseEntity<CustomerService.CustomerDto> getMe(@RequestHeader("X-Auth-Id") UUID authId) {
+        log.debug("Get me authId={}", authId);
         return ResponseEntity.ok(customerService.getByAuthId(authId));
     }
 

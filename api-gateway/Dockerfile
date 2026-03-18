@@ -3,3 +3,7 @@ WORKDIR /app
 ARG JAR_FILE=api-gateway/target/api-gateway-1.0.0-SNAPSHOT.jar
 COPY ${JAR_FILE} app.jar
 ENTRYPOINT ["java", "-jar", "app.jar"]
+
+
+
+

@@ -3,6 +3,8 @@ package com.marketplace.platform.provider.adapter.in.web;
 import com.marketplace.platform.common.dto.PageResponse;
 import com.marketplace.platform.provider.application.ProviderApplicationService;
 import lombok.RequiredArgsConstructor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProviderController {
 
+    private static final Logger log = LogManager.getLogger(ProviderController.class);
     private final ProviderApplicationService providerService;
 
     @GetMapping
@@ -22,6 +25,7 @@ public class ProviderController {
             @RequestParam(required = false) String pincode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
+        log.debug("List providers categoryId={} pincode={} page={} size={}", categoryId, pincode, page, size);
         return ResponseEntity.ok(providerService.list(categoryId, pincode, page, size));
     }
 

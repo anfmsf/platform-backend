@@ -18,6 +18,8 @@ Use this when infrastructure (Postgres, Redis, Kafka, Eureka, Config Server) is 
    - auth-service, user-service, provider-service, catalog-service  
    - booking-service, payment-service, review-service, notification-service  
 
+   **Auth-service:** Starts without Google/Facebook OAuth by default (email/password and JWT work). To enable OAuth, set run config env `SPRING_PROFILES_ACTIVE=oauth` and set `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (see `docs/OAUTH.md`).
+
 ---
 
 ## Cursor (VS Code–based)
@@ -94,6 +96,28 @@ Use the **API Gateway** for all requests: **http://localhost:8080** (e.g. `http:
 
 ---
 
+## Monitoring logs
+
+- **Services run from the IDE (Cursor / VS Code / IntelliJ)**  
+  Logs go to that run’s **console**: the **Run and Debug** (or **Run**) panel for the selected configuration, or the **Terminal** tab when you use `mvn spring-boot:run -pl <module>`. Each service run has its own console; switch the dropdown or tab to see a different service.
+
+- **Log files**  
+  When running from IDE or CLI, rolling JSON logs are written under `./logs/` (or `LOG_PATH`) per service (e.g. `auth-service.log`). See `docs/LOGGING.md`.
+
+- **Services run in Docker**  
+  From the repo root:
+  ```bash
+  docker compose logs -f                    # all services, follow
+  docker compose logs -f api-gateway        # one service, follow
+  docker compose logs --tail=200 auth-service   # last 200 lines, no follow
+  ```
+
+- **More verbose logs**  
+  Set log level via env or `application.yml`, e.g. `logging.level.root=INFO` and `logging.level.com.marketplace=DEBUG`, or at runtime:  
+  `SPRING_PROFILES_ACTIVE=dev` if you add a profile that sets `logging.level` in a profile-specific config.
+
+---
+
 ## Optional: minimal set for a quick test
 
 1. Start **API Gateway** (8080).
@@ -109,6 +133,16 @@ Use the **API Gateway** for all requests: **http://localhost:8080** (e.g. `http:
 
 - **“Connection refused” to Postgres / Redis / Eureka**  
   Ensure infra is running: `docker compose ps`. All of postgres, redis, service-discovery (eureka), kafka should be Up.
+
+- **“Connection to localhost:5432 refused” even though Postgres is in Docker**  
+  The Postgres container may be running **without** port 5432 published to the host. Check with `docker ps`: if the **PORTS** column for `marketplace-postgres` is empty, the host has nothing listening on 5432.  
+  **Why it happens:** `docker compose up -d` does not change an existing container. If the container was created earlier (e.g. before `ports` were in the compose file, or with another compose file), it keeps running with the old config. Compose only applies the current `docker-compose.yml` when it *creates* a new container.  
+  **Fix:** Force-recreate so a new container is created with the current config (from the project root):
+  ```bash
+  docker compose up -d --force-recreate postgres
+  ```
+  Then run `docker ps` and confirm you see `0.0.0.0:5432->5432/tcp` for `marketplace-postgres`. If the PORTS column is still empty, run `docker compose down postgres` then `docker compose up -d postgres` from the repo root. After that, services started from the IDE can connect to `localhost:5432`.  
+  **How to prevent:** (1) Always start infra from this repo root: `cd ~/dev/platform-backend` then `docker compose up -d ...`. (2) After changing `docker-compose.yml` (e.g. ports, env), run `docker compose up -d --force-recreate <service>` for the services you changed so existing containers are replaced with the new config.
 
 - **Service doesn’t appear in Eureka**  
   Wait a few seconds after startup, then refresh http://localhost:8761. Ensure the app’s `application.yml` has `eureka.client.service-url.defaultZone` (default is `http://localhost:8761/eureka/`).

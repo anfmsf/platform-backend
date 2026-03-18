@@ -3,8 +3,8 @@ package com.marketplace.platform.gateway.filter;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -28,7 +28,7 @@ import java.util.List;
 @Component
 public class JwtAuthGatewayFilterFactory implements GlobalFilter, Ordered {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtAuthGatewayFilterFactory.class);
+    private static final Logger log = LogManager.getLogger(JwtAuthGatewayFilterFactory.class);
 
     private static final String ADMIN_ROLE = "ADMIN";
 
@@ -44,6 +44,7 @@ public class JwtAuthGatewayFilterFactory implements GlobalFilter, Ordered {
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             if (isAdminPath) {
+                log.debug("Admin path {} without Bearer token, returning 403", path);
                 exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
                 return exchange.getResponse().setComplete();
             }
@@ -67,6 +68,7 @@ public class JwtAuthGatewayFilterFactory implements GlobalFilter, Ordered {
                         return exchange.getResponse().setComplete();
                     }
                     String userId = claims.getSubject();
+                    log.debug("JWT valid for userId={} role={} path={}", userId, role, path);
                     ServerHttpRequest mutated = exchange.getRequest().mutate()
                             .header("X-Auth-Id", userId)
                             .header("X-Auth-Role", role != null ? role : "")

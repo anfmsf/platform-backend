@@ -1,6 +1,7 @@
 package com.marketplace.platform.common.exception;
 
-import lombok.extern.slf4j.Slf4j;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -15,13 +16,14 @@ import java.util.stream.Collectors;
 /**
  * Use this as a base or extend in each service for consistent error responses.
  */
-@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LogManager.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> handleApiException(ApiException ex, jakarta.servlet.http.HttpServletRequest request) {
-        log.warn("ApiException: {} - {}", ex.getStatus(), ex.getMessage());
+        log.warn("ApiException: {} - {} path={}", ex.getStatus(), ex.getMessage(), request.getRequestURI());
         return ResponseEntity
                 .status(ex.getStatus())
                 .body(ErrorResponse.builder()
@@ -41,6 +43,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex, jakarta.servlet.http.HttpServletRequest request) {
+        log.debug("Validation failed on {}: {}", request.getRequestURI(), ex.getBindingResult().getFieldErrors());
         List<String> details = ex.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.toList());
