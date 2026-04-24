@@ -91,7 +91,7 @@ cd /path/to/platform-backend
 mvn clean package -DskipTests
 
 # 2. Start all infra (builds/pulls images and starts containers)
-docker compose up -d postgres redis zookeeper kafka service-discovery config-server
+
 # or:
 docker-compose up -d postgres redis zookeeper kafka service-discovery config-server
 ```

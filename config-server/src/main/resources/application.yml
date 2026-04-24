@@ -17,7 +17,9 @@ spring:
 # Fallback: use classpath config if no git/native folder
 ---
 spring:
-  profiles: native
+  config:
+    activate:
+      on-profile: native
   cloud:
     config:
       server:
