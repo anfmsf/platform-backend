@@ -121,6 +121,27 @@ cd platform-backend
 mvn -DskipTests clean package
 ```
 
+### One-command automated setup (recommended for AI-assisted setup)
+
+From the `platform-backend` root:
+
+```bash
+chmod +x scripts/setup-dev-machine.sh
+./scripts/setup-dev-machine.sh --with-web
+```
+
+Useful flags:
+
+- `--with-web` - also run `npm install` for `platform-web` (defaults to `~/dev/platform-web`)
+- `--skip-install` - skip OS package installation and only do project setup
+- `--start-local` - also run `scripts/run-local-stack.sh up` after infra is ready
+
+If your frontend repo is in a different location, set:
+
+```bash
+PLATFORM_WEB_DIR=/custom/path/platform-web ./scripts/setup-dev-machine.sh --with-web
+```
+
 ---
 
 ## 7) Start Infra in Docker

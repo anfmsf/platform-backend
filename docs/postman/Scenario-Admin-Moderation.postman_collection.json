@@ -1,0 +1,272 @@
+{
+  "info": {
+    "name": "Scenario: Admin moderation",
+    "description": "Admin signup/login then user/provider/booking oversight. Adjust **Auth Admin - Set user enabled** URL to the target user id.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "customer_user_id",
+      "value": ""
+    },
+    {
+      "key": "provider_user_id",
+      "value": ""
+    },
+    {
+      "key": "admin_user_id",
+      "value": ""
+    },
+    {
+      "key": "customer_access_token",
+      "value": ""
+    },
+    {
+      "key": "provider_access_token",
+      "value": ""
+    },
+    {
+      "key": "admin_access_token",
+      "value": ""
+    },
+    {
+      "key": "customer_email",
+      "value": "customer@example.com"
+    },
+    {
+      "key": "provider_email",
+      "value": "provider@example.com"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@example.com"
+    },
+    {
+      "key": "example_password",
+      "value": "SecurePass123!"
+    },
+    {
+      "key": "category_id",
+      "value": ""
+    },
+    {
+      "key": "service_id",
+      "value": ""
+    },
+    {
+      "key": "address_id",
+      "value": ""
+    },
+    {
+      "key": "booking_id",
+      "value": ""
+    },
+    {
+      "key": "provider_id",
+      "value": ""
+    },
+    {
+      "key": "provider_profile_id",
+      "value": ""
+    },
+    {
+      "key": "payment_id",
+      "value": ""
+    },
+    {
+      "key": "payment_amount",
+      "value": "350"
+    },
+    {
+      "key": "review_id",
+      "value": ""
+    },
+    {
+      "key": "scheduled_at",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Signup (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.userId) pm.collectionVariables.set('admin_user_id', json.userId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{example_password}}\",\n  \"role\": \"ADMIN\",\n  \"firstName\": \"Admin\",\n  \"lastName\": \"User\",\n  \"phone\": \"+919876543299\"\n}"
+        },
+        "url": "{{base_url}}/auth/signup",
+        "description": "Register an admin user. Saves admin_user_id. Then use Login (Admin)."
+      }
+    },
+    {
+      "name": "Login (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.accessToken) {",
+              "  pm.collectionVariables.set('access_token', json.accessToken);",
+              "  pm.collectionVariables.set('admin_access_token', json.accessToken);",
+              "}",
+              "if (json.refreshToken) pm.collectionVariables.set('refresh_token', json.refreshToken);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{example_password}}\"\n}"
+        },
+        "url": "{{base_url}}/auth/login",
+        "description": "Login as admin. Sets admin_access_token and access_token."
+      }
+    },
+    {
+      "name": "Auth Admin - List users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/admin/auth/users?page=0&size=20",
+        "description": "List all users (id, email, role, enabled, createdAt). Requires ADMIN."
+      }
+    },
+    {
+      "name": "Provider Admin - List all providers",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.content && json.content[0] && json.content[0].id) {",
+              "  pm.collectionVariables.set('provider_profile_id', json.content[0].id);",
+              "  pm.collectionVariables.set('provider_id', json.content[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/admin/providers?page=0&size=20",
+        "description": "List all providers (any status, includes status field). Saves first id as provider_profile_id."
+      }
+    },
+    {
+      "name": "Provider Admin - Set provider status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": "{{base_url}}/admin/providers/{{provider_profile_id}}/status",
+        "description": "PATCH by **provider profile id** from Provider Admin list (not the auth user UUID)."
+      }
+    },
+    {
+      "name": "Auth Admin - Set user enabled",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"enabled\": false\n}"
+        },
+        "url": "{{base_url}}/admin/auth/users/{{provider_user_id}}/enabled",
+        "description": "Example: disable provider login. Change URL to any user id from list users."
+      }
+    },
+    {
+      "name": "Booking Admin - List all bookings",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_access_token}}"
+          }
+        ],
+        "url": "{{base_url}}/admin/bookings?page=0&size=20",
+        "description": "List all bookings (paginated). Requires ADMIN."
+      }
+    }
+  ]
+}

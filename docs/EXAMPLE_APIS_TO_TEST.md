@@ -148,6 +148,6 @@ curl -s -X POST http://localhost:8080/reviews \
 6. **Address:** `POST /users/me/addresses` → use returned `id` as `addressId`
 7. **Booking:** `POST /bookings` with `serviceId`, `addressId`, `scheduledAt`
 
-**Postman:** Import the collection from `docs/postman/Platform Backend API.postman_collection.json` for ready-made requests and example bodies. Run **Signup** then **Login** to auto-save `user_id` and `access_token` for authenticated calls.
+**Postman:** Import collections from `docs/postman/` — see `docs/postman/README.md`. Main reference: `Platform Backend API.postman_collection.json`. Scenario runners: `Scenario-E2E-Marketplace.postman_collection.json`, `Scenario-Customer-Quick-Path.postman_collection.json`, `Scenario-Admin-Moderation.postman_collection.json`. Optional environment: `Local.postman_environment.json`.
 
 Full API reference: [API.md](API.md).

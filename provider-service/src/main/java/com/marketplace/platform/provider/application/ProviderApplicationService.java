@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -140,10 +141,13 @@ public class ProviderApplicationService {
         return toDto(e);
     }
 
+    /**
+     * Returns the provider profile for this auth user, creating a placeholder row on first access
+     * (same as first PUT /providers/me) so GET /providers/me works for newly registered providers.
+     */
+    @Transactional
     public ProviderDto getMe(UUID authId) {
-        ProviderEntity e = providerRepository.findByAuthId(authId)
-                .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
-        return toDto(e);
+        return toDto(ensureProviderForAuth(authId));
     }
 
     // ---------- Update profile ----------
@@ -152,26 +156,13 @@ public class ProviderApplicationService {
     public ProviderDto updateMe(UUID authId, UpdateProviderCommand command) {
         ProviderEntity e = providerRepository.findByAuthId(authId).orElse(null);
         if (e == null) {
-            // First-time: create provider profile (e.g. after signup as PROVIDER)
-            e = ProviderEntity.builder()
-                    .authId(authId)
-                    .businessName(command != null ? command.getBusinessName() : null)
-                    .firstName(command != null && command.getFirstName() != null ? command.getFirstName() : "Provider")
-                    .lastName(command != null ? command.getLastName() : null)
-                    .phone(command != null && command.getPhone() != null ? command.getPhone() : "")
-                    .email(command != null ? command.getEmail() : null)
-                    .status("PENDING_VERIFICATION")
-                    .build();
-            e = providerRepository.save(e);
-            if (command != null) {
-                if (command.getBusinessName() != null) e.setBusinessName(command.getBusinessName());
-                if (command.getFirstName() != null) e.setFirstName(command.getFirstName());
-                if (command.getLastName() != null) e.setLastName(command.getLastName());
-                if (command.getPhone() != null) e.setPhone(command.getPhone());
-                if (command.getEmail() != null) e.setEmail(command.getEmail());
-                e = providerRepository.save(e);
+            try {
+                e = providerRepository.save(createNewProviderEntity(authId, command));
+                return toDto(e);
+            } catch (DataIntegrityViolationException ex) {
+                e = providerRepository.findByAuthId(authId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
             }
-            return toDto(e);
         }
         if (command != null) {
             if (command.getBusinessName() != null) e.setBusinessName(command.getBusinessName());
@@ -184,11 +175,40 @@ public class ProviderApplicationService {
         return toDto(e);
     }
 
+    private ProviderEntity createNewProviderEntity(UUID authId, UpdateProviderCommand command) {
+        return ProviderEntity.builder()
+                .authId(authId)
+                .businessName(command != null ? command.getBusinessName() : null)
+                .firstName(command != null && command.getFirstName() != null ? command.getFirstName() : "Provider")
+                .lastName(command != null ? command.getLastName() : null)
+                .phone(command != null && command.getPhone() != null ? command.getPhone() : "")
+                .email(command != null ? command.getEmail() : null)
+                .status("PENDING_VERIFICATION")
+                .build();
+    }
+
+    /**
+     * Loads or creates the provider row for this auth user. Handles concurrent first requests
+     * (parallel GETs from the UI) via unique constraint retry.
+     */
+    private ProviderEntity ensureProviderForAuth(UUID authId) {
+        Optional<ProviderEntity> existing = providerRepository.findByAuthId(authId);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        try {
+            return providerRepository.save(createNewProviderEntity(authId, null));
+        } catch (DataIntegrityViolationException ex) {
+            return providerRepository.findByAuthId(authId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        }
+    }
+
     // ---------- Availability ----------
 
+    @Transactional
     public List<AvailabilitySlotDto> getAvailability(UUID authId) {
-        ProviderEntity p = providerRepository.findByAuthId(authId)
-                .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        ProviderEntity p = ensureProviderForAuth(authId);
         return availabilitySlotRepository.findByProviderIdOrderByDayOfWeekAscStartTimeAsc(p.getId()).stream()
                 .map(this::toSlotDto)
                 .toList();
@@ -196,8 +216,7 @@ public class ProviderApplicationService {
 
     @Transactional
     public List<AvailabilitySlotDto> setAvailability(UUID authId, List<AvailabilitySlotDto> slots) {
-        ProviderEntity p = providerRepository.findByAuthId(authId)
-                .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        ProviderEntity p = ensureProviderForAuth(authId);
         availabilitySlotRepository.deleteByProviderId(p.getId());
         if (slots != null && !slots.isEmpty()) {
             List<AvailabilitySlotEntity> entities = slots.stream()
@@ -224,9 +243,9 @@ public class ProviderApplicationService {
 
     // ---------- Service areas ----------
 
+    @Transactional
     public List<ServiceAreaDto> getServiceAreas(UUID authId) {
-        ProviderEntity p = providerRepository.findByAuthId(authId)
-                .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        ProviderEntity p = ensureProviderForAuth(authId);
         return serviceAreaRepository.findByProviderId(p.getId()).stream()
                 .map(this::toAreaDto)
                 .toList();
@@ -234,8 +253,7 @@ public class ProviderApplicationService {
 
     @Transactional
     public List<ServiceAreaDto> setServiceAreas(UUID authId, List<ServiceAreaDto> areas) {
-        ProviderEntity p = providerRepository.findByAuthId(authId)
-                .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        ProviderEntity p = ensureProviderForAuth(authId);
         serviceAreaRepository.deleteByProviderId(p.getId());
         if (areas != null && !areas.isEmpty()) {
             List<ServiceAreaEntity> entities = areas.stream()
@@ -261,9 +279,9 @@ public class ProviderApplicationService {
 
     // ---------- Provider services (categories) for /me - so provider can manage which categories they offer ----------
 
+    @Transactional
     public List<UUID> getMyCategoryIds(UUID authId) {
-        ProviderEntity p = providerRepository.findByAuthId(authId)
-                .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        ProviderEntity p = ensureProviderForAuth(authId);
         return providerServiceRepository.findByProviderId(p.getId()).stream()
                 .map(ProviderServiceEntity::getCategoryId)
                 .toList();
@@ -271,8 +289,7 @@ public class ProviderApplicationService {
 
     @Transactional
     public List<UUID> setMyCategoryIds(UUID authId, List<UUID> categoryIds) {
-        ProviderEntity p = providerRepository.findByAuthId(authId)
-                .orElseThrow(() -> new ResourceNotFoundException("Provider not found"));
+        ProviderEntity p = ensureProviderForAuth(authId);
         providerServiceRepository.deleteByProviderId(p.getId());
         if (categoryIds != null && !categoryIds.isEmpty()) {
             List<ProviderServiceEntity> entities = categoryIds.stream()
